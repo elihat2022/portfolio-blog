@@ -224,6 +224,10 @@ const work = await withFull([
     .hero { grid-template-columns: 1fr; margin-bottom: -32px; }
     .epic { grid-template-columns: 1fr; }
     .sizes-row { gap: 14px; }
+    figure:nth-child(1) { flex: 1 1 0; }
+    figure:nth-child(2) { flex: 0 0 30%; }
+    figure:nth-child(3) { flex: 0 0 66px; }
+    figcaption { font-size: 0.75rem; }
   }
   @media (max-width: 600px) {
     .wall {
