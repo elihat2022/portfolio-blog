@@ -1,0 +1,239 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import NavBar from '../../components/NavBar';
+import thanos from '../../assets/design/epic-thanos.jpg';
+import heroes from '../../assets/design/epic-heroes.jpg';
+import david from '../../assets/design/david-goliath.jpg';
+import money from '../../assets/design/zero-to-100k.jpg';
+import focus from '../../assets/design/train-your-focus.jpg';
+import habits from '../../assets/design/success-habits.jpg';
+import city from '../../assets/design/places-in-the-city.jpg';
+import toBe from '../../assets/design/to-be.jpg';
+import estrias from '../../assets/design/estrias.jpg';
+import helico from '../../assets/design/helicobacter.jpg';
+
+const full = async (src: ImageMetadata) =>
+  (await getImage({ src, width: Math.min(src.width, 1600), format: 'webp', quality: 85 })).src;
+const withFull = (items: { src: ImageMetadata; alt: string; area?: string }[]) =>
+  Promise.all(items.map(async (item) => ({ ...item, full: await full(item.src) })));
+
+// Order matters: it is also the order of the full-size viewer.
+const epic = await withFull([
+  { src: thanos, alt: 'Epic Toy Channel: Thanos with the Infinity Gauntlet, surrounded by kids dressed as superheroes' },
+  { src: heroes, alt: 'Epic Toy Channel: three kids as Batman, Captain America and Wonder Woman' },
+]);
+const work = await withFull([
+  { src: david, alt: 'David y Goliath: David swings his sling at an armored giant', area: 'a' },
+  { src: money, alt: 'I turned $0 into $100,000 a month: two men face to face', area: 'b' },
+  { src: focus, alt: 'Train your focus: woman with glasses beside glowing type', area: 'c' },
+  { src: habits, alt: 'Create your success habits: smiling man beside bold type', area: 'd' },
+  { src: toBe, alt: 'To be, afirmativo: playful lettering with a shocked emoji', area: 'e' },
+  { src: city, alt: 'Places in the city, Spanish-English: illustrated neon skyline', area: 'f' },
+  { src: helico, alt: 'Helicobacter pylori: woman in pain beside green bacteria', area: 'g' },
+  { src: estrias, alt: 'Elimina las estrías: ointment jar with an arrow', area: 'h' },
+]);
+---
+
+<Layout title="Elihat Cáceres - YouTube Thumbnail Designer">
+  <NavBar />
+
+  <main>
+    <header class="hero">
+      <h1>YouTube thumbnails that read at a glance</h1>
+      <div class="hero-side">
+        <p>I'm Elihat. I've designed over 15,000 thumbnails in 8 years, each one matched to the look of its channel.</p>
+        <a class="btn" href="mailto:elihatdeveloper@gmail.com?subject=Thumbnail%20design">Contact me</a>
+      </div>
+    </header>
+
+    <section class="epic" aria-labelledby="epic-title">
+      <button class="thumb" data-full={epic[0].full} data-alt={epic[0].alt}>
+        <Image src={epic[0].src} alt={epic[0].alt} widths={[480, 800, 1280]} sizes="(max-width: 800px) 100vw, 720px" loading="eager" fetchpriority="high" />
+      </button>
+      <div class="epic-side">
+        <button class="thumb" data-full={epic[1].full} data-alt={epic[1].alt}>
+          <Image src={epic[1].src} alt={epic[1].alt} widths={[400, 800]} sizes="(max-width: 800px) 100vw, 360px" loading="eager" />
+        </button>
+        <div class="epic-text">
+          <h2 id="epic-title">Epic Toy Channel</h2>
+          <p>A channel with over 1 billion views. Videos with my thumbnails have reached up to <strong>189 million views</strong> each.</p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="work-title">
+      <h2 id="work-title">More work</h2>
+      <div class="wall">
+        {work.map((t) => (
+          <button class="thumb" style={`grid-area:${t.area}`} data-full={t.full} data-alt={t.alt}>
+            <Image src={t.src} alt={t.alt} widths={[400, 800, 1200]} sizes="(max-width: 700px) 100vw, (min-width: 1100px) 720px, 66vw" />
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section class="sizes" aria-labelledby="sizes-title">
+      <div class="sizes-text">
+        <h2 id="sizes-title">Still clear when it's tiny</h2>
+        <p>The same thumbnail at three sizes. The words and the face have to hold up at the smallest one too.</p>
+      </div>
+      <div class="sizes-row">
+        <figure><Image src={focus} alt="Train your focus thumbnail, large" width={800} /><figcaption>Home page</figcaption></figure>
+        <figure><Image src={focus} alt="The same thumbnail at medium size" width={480} /><figcaption>Search</figcaption></figure>
+        <figure><Image src={focus} alt="The same thumbnail at small size" width={240} /><figcaption>Suggested</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="cta">
+      <h2>Need thumbnails for your channel?</h2>
+      <a class="btn" href="mailto:elihatdeveloper@gmail.com?subject=Thumbnail%20design">Contact me</a>
+    </section>
+  </main>
+
+  <dialog id="viewer" aria-label="Thumbnail viewer">
+    <img alt="" />
+    <div class="viewer-bar">
+      <button type="button" data-step="-1">Previous</button>
+      <button type="button" data-step="1">Next</button>
+      <button type="button" data-close>Close</button>
+    </div>
+  </dialog>
+</Layout>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#viewer')!;
+  const picture = viewer.querySelector('img')!;
+  const thumbs = [...document.querySelectorAll<HTMLButtonElement>('.thumb')];
+  let current = 0;
+
+  const show = (index: number) => {
+    current = (index + thumbs.length) % thumbs.length;
+    picture.src = thumbs[current].dataset.full!;
+    picture.alt = thumbs[current].dataset.alt!;
+  };
+
+  thumbs.forEach((thumb, i) =>
+    thumb.addEventListener('click', () => {
+      show(i);
+      viewer.showModal();
+    }),
+  );
+  viewer.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    if (target.dataset.step) show(current + Number(target.dataset.step));
+    else if (target === viewer || 'close' in target.dataset) viewer.close();
+  });
+  viewer.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowRight') show(current + 1);
+    if (event.key === 'ArrowLeft') show(current - 1);
+  });
+</script>
+
+<style>
+  main {
+    --purple: #261467;
+    --green: #90cd27;
+    --gap: 16px;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 48px 20px 80px;
+    color: #444;
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    gap: 88px;
+  }
+  h1, h2 { color: var(--purple); margin: 0; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+  h1 { font-size: clamp(2.2rem, 5.4vw, 3.75rem); font-weight: 700; }
+  h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 700; }
+  p { margin: 0; font-size: 1.05rem; }
+
+  .btn {
+    display: inline-block;
+    background: var(--green);
+    color: #1a4f00;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.2s;
+  }
+  .btn:hover { background: #7ab31d; }
+
+  .hero { display: grid; grid-template-columns: 1.7fr 1fr; gap: 24px 48px; align-items: end; margin-bottom: -48px; }
+  .hero-side { display: grid; gap: 18px; justify-items: start; }
+
+  .thumb {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ddd;
+    cursor: zoom-in;
+    aspect-ratio: 16 / 9;
+  }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+  .thumb:hover img { transform: scale(1.03); }
+  .thumb:focus-visible, .btn:focus-visible, .viewer-bar button:focus-visible { outline: 3px solid var(--green, #90cd27); outline-offset: 3px; }
+
+  .epic { display: grid; grid-template-columns: 2fr 1fr; background: var(--purple); border-radius: 20px; padding: var(--gap); gap: var(--gap); }
+  .epic-side { display: flex; flex-direction: column; gap: var(--gap); }
+  .epic-text { padding: 8px 8px 4px; margin-block: auto; display: grid; gap: 10px; }
+  .epic h2 { color: white; font-size: 1.5rem; }
+  .epic p { color: #d9d3ee; font-size: 1rem; }
+  .epic strong { color: #b5ec52; }
+
+  .wall {
+    margin-top: 24px;
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-areas:
+      'a a a a b b'
+      'a a a a c c'
+      'd d f f f f'
+      'e e f f f f'
+      'g g g h h h';
+  }
+  /* The large tiles take their height from the two stacked beside them. */
+  .wall .thumb[style*='area:a'], .wall .thumb[style*='area:f'] { aspect-ratio: auto; height: 100%; position: relative; }
+  .wall .thumb[style*='area:a'] img, .wall .thumb[style*='area:f'] img { position: absolute; inset: 0; }
+
+  .sizes-text { display: grid; gap: 10px; max-width: 560px; }
+  .sizes-row { margin-top: 28px; display: flex; align-items: flex-end; gap: 32px; }
+  figure { margin: 0; min-width: 0; }
+  figure:nth-child(1) { flex: 0 1 600px; }
+  figure:nth-child(2) { flex: 0 1 300px; }
+  figure:nth-child(3) { flex: 0 1 140px; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  figcaption { margin-top: 8px; font-size: 0.9rem; color: #555; }
+
+  .cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; border-top: 2px solid rgba(38, 20, 103, 0.15); padding-top: 40px; }
+
+  #viewer { border: 0; padding: 0; background: none; width: min(1280px, 94vw); max-width: none; max-height: none; }
+  #viewer::backdrop { background: rgba(14, 7, 41, 0.92); }
+  #viewer img { display: block; width: 100%; max-height: 82vh; object-fit: contain; }
+  .viewer-bar { display: flex; justify-content: center; gap: 10px; padding-top: 16px; }
+  .viewer-bar button { font: inherit; font-weight: 600; min-height: 44px; padding: 0 20px; border: 0; border-radius: 50px; background: white; color: #261467; cursor: pointer; }
+
+  @media (max-width: 800px) {
+    main { gap: 64px; padding-top: 28px; --gap: 12px; }
+    .hero { grid-template-columns: 1fr; margin-bottom: -32px; }
+    .epic { grid-template-columns: 1fr; }
+    .sizes-row { gap: 14px; }
+  }
+  @media (max-width: 600px) {
+    .wall {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas: 'a a' 'b c' 'f f' 'd e' 'g g' 'h h';
+    }
+    .wall .thumb[style*='area:a'], .wall .thumb[style*='area:f'] { aspect-ratio: 16 / 9; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .thumb img { transition: none; }
+    .thumb:hover img { transform: none; }
+  }
+</style>
