@@ -15,7 +15,7 @@ export default function NavBar() {
           </li>
 
           <li>
-            <a href="/blog">Blog</a>
+            <a href="/diseno">Diseño</a>
           </li>
         </ul>
       </div>
