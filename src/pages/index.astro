@@ -49,7 +49,7 @@ import foxyVerbsWeb from '../assets/foxyverbs-web.png';
         <h3>Projects</h3>
         <div class="projects-list">
           <div class="card card-horizontal">
-            <img src={foxyVerbsWeb.src} alt="FoxyVerbs Web flashcard for the verb to arise" class="project-img-vert" />
+            <img src={foxyVerbsWeb.src} alt="FoxyVerbs Web on a tablet, showing the flashcard for the verb to arise" class="project-img-wide" />
             <div class="card-content">
               <h4>FoxyVerbs Web</h4>
               <p>
@@ -382,6 +382,25 @@ import foxyVerbsWeb from '../assets/foxyverbs-web.png';
       height: auto;
       object-fit: contain;
       border-radius: 8px;
+    }
+
+    .project-img-wide {
+      width: 320px;
+      height: auto;
+      align-self: center;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 768px) {
+      .project-img-wide {
+        width: 240px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .project-img-wide {
+        width: 100%;
+      }
     }
 
     .card-content {
