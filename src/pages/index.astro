@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import NavBar from '../components/NavBar';
 import perfilImage from '../assets/perfil-1.jpg';
 import cvFile from '../assets/cv.pdf';
+import foxyVerbsWeb from '../assets/foxyverbs-web.png';
 ---
 
 <Layout title="Elihat Cáceres - Backend and Mobile Developer">
@@ -47,6 +48,23 @@ import cvFile from '../assets/cv.pdf';
       <section class="content-section">
         <h3>Projects</h3>
         <div class="projects-list">
+          <div class="card card-horizontal">
+            <img src={foxyVerbsWeb.src} alt="FoxyVerbs Web flashcard for the verb to arise" class="project-img-vert" />
+            <div class="card-content">
+              <h4>FoxyVerbs Web</h4>
+              <p>
+                Illustrated flashcards for learning 135 irregular English verbs, each with its past simple, past participle, examples, and pronunciation audio. It started as my Flutter app and reuses its data and images.
+              </p>
+              <div class="tags">
+                <span>Astro</span><span>TypeScript</span><span>CSS</span><span>Zod</span><span>Cloudflare Workers</span>
+              </div>
+              <div class="project-links">
+                <a href="https://foxyverbs.elihat.com" target="_blank" class="store-link">View website →</a>
+                <a href="https://github.com/elihat2022/foxyverbs-web" target="_blank" class="store-link">View on GitHub →</a>
+              </div>
+            </div>
+          </div>
+
           <div class="card card-horizontal">
             <img src="https://res.cloudinary.com/dvsouhagn/image/upload/v1753142838/foxyU_1_v6tsdf.webp" alt="FoxyU Mobile App" class="project-img-vert" />
             <div class="card-content">
@@ -406,6 +424,13 @@ import cvFile from '../assets/cv.pdf';
       border-radius: 12px;
       font-size: 0.8rem;
       font-weight: 600;
+    }
+
+    .project-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      margin-top: auto;
     }
 
     .store-link {
